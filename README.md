@@ -17,4 +17,10 @@ npm install
 # or
 yarn install
 
+cd server
+
+npm install
+ 
+
+
 
