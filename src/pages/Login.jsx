@@ -10,7 +10,8 @@ const Login = () => {
             const result = await signInWithPopup(auth,googleProvider);
             console.log("Google auth: ",result)
             if(result?.user){
-                navigate("/plan")
+                // navigate("/plan")
+                
             }
             
         } catch (error) {
