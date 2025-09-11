@@ -8,6 +8,7 @@ import SignUp from './pages/SignUp';
 import CompleteProfile from './pages/CompleteProfile';
 import VerifyEmail from './pages/VerifyEmail';
 import PrivateRoute from './components/auth/PrivateRoute';
+import OrgDashboard from './pages/OrgDashboard';
 
 
 function App() {
@@ -28,6 +29,11 @@ function App() {
           <Route path='verify-email' element={<VerifyEmail/>}/>
           <Route path='plan' element={<BasePlan/>}/>
         </Route>
+        <Route path="/org/:org_id" element={
+          <PrivateRoute>
+             <OrgDashboard/>
+          </PrivateRoute>
+        }/>
       </Routes>
       
     </div>

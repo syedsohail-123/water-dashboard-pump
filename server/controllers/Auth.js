@@ -216,8 +216,7 @@ export const login = async (req, res) => {
     // create jwt token
     const token = sign(
       {
-        email: existingUser.email,
-        password: existingUser.password
+        email: existingUser.email
       },
       process.env.JWT_SECRET_KEY
       // ,{
@@ -279,11 +278,10 @@ export const googleOuth = async (req, res) => {
 
     const token = sign(
         {
-            email:existingUser.email,
-            password: existingUser.password,
+            email:existingUser.email
         },
-        process.env.JWT_SECRET_KEY,
-        // {
+        process.env.JWT_SECRET_KEY
+        //, {
         //     expiresIn: "24h" // expire in 24 hours
         // }
     )

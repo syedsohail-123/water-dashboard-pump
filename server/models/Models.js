@@ -7,7 +7,17 @@ export const UserRepository = createRepository(
 );
 
 export const OtpRepository = createRepository(
-  process.env.OTP_TABLE, // "Users"
+  process.env.OTP_TABLE, // "OTP_TABLE"
+  ddbDocClient
+);
+
+export const OrgRepository = createRepository(
+  process.env.ORG_TABLE, // "ORG_TABLE"
+  ddbDocClient
+);
+
+export const UserOrgRepository = createRepository(
+  process.env.USER_ORG_ROLE, // "USER_ORG_ROLE"
   ddbDocClient
 );
 

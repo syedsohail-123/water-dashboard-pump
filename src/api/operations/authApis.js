@@ -125,8 +125,8 @@ export function googleOuth(email,user,navigate){
                 return;
             }
             dispatch(setSignUpData({email}))
-            dispatch(setToken(JSON.stringify(res.data.token)))
             if(res.data.state==="login"){
+                dispatch(setToken(res.data.token))
                 console.log("TOKEN SET")
                 localStorage.setItem("flostatToken", JSON.stringify(res.data.token));
 

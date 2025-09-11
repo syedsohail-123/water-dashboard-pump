@@ -1,9 +1,21 @@
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 export const authEndpoints = {
-    SEND_OTP_API: BASE_URL+"/sendOtp",
-    VERIFY_OTP_API: BASE_URL+"/verifyOtp",
-    LOGIN_API: BASE_URL+"/login",
-    SIGN_UP_API: BASE_URL+"/signUp",
-    GOOGLE_OUTH_API: BASE_URL+"/googleOuth"
+    SEND_OTP_API: BASE_URL+"/auth/sendOtp",
+    VERIFY_OTP_API: BASE_URL+"/auth/verifyOtp",
+    LOGIN_API: BASE_URL+"/auth/login",
+    SIGN_UP_API: BASE_URL+"/auth/signUp",
+    GOOGLE_OUTH_API: BASE_URL+"/auth/googleOuth"
+}
+
+export const orgEndpoints = {
+    CREATE_ORG:BASE_URL+"/org",
+    UPDATE_ORG: BASE_URL+"/org/:org_id",
+    DELETE_ORG: BASE_URL+"/org/:org_id",
+    GET_SINGLE_ORG: BASE_URL+"/org/:org_id",
+    GET_ALL_USERS_FOR_ORG: BASE_URL+"/org/:org_id/users",
+}
+
+export const userEndpoints = {
+    GET_ALL_ORG_OF_USER: BASE_URL+"/user/getOrgsUser",
 }

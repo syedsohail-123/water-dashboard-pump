@@ -23,3 +23,28 @@ aws dynamodb create-table ^
   --time-to-live-specification "Enabled=true, AttributeName=expiresAt" ^
   --endpoint-url http://localhost:8000 ^
   --region local
+
+# 4
+aws dynamodb create-table ^
+    --table-name UserOrgRole ^
+    --attribute-definitions ^
+        AttributeName=email,AttributeType=S ^
+        AttributeName=org_id,AttributeType=S ^
+    --key-schema ^
+        AttributeName=email,KeyType=HASH ^
+        AttributeName=org_id,KeyType=RANGE ^
+    --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 ^
+    --endpoint-url http://localhost:8000 ^
+    --region local
+
+# 5
+aws dynamodb create-table ^
+  --table-name OrgTable ^
+  --attribute-definitions ^
+      AttributeName=org_id,AttributeType=S ^
+  --key-schema ^
+      AttributeName=org_id,KeyType=HASH ^
+  --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 ^
+  --endpoint-url http://localhost:8000 ^
+  --region local
+  

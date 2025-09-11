@@ -1,7 +1,9 @@
 import express from "express";
 import 'dotenv/config' //  to load the data to `process` variable
 import authRoutes from "./routes/authRoutes.js"
-import serverless  from "serverless-http"
+import orgRoutes from "./routes/orgRoutes.js"
+import userRoutes from "./routes/userRoutes.js";
+import ServerlessHttp from "serverless-http";
 import cors from "cors";
 const app = express();
 
@@ -16,11 +18,13 @@ app.get("/", (req, res) => {
 })
 
 // app.use('/api/demo',demoRoutes)
-app.use('/api/v1',authRoutes)
+app.use('/api/v1/auth',authRoutes)
+app.use('/api/v1/org',orgRoutes)
+app.use('/api/v1/user',userRoutes)
 // default path
-app.use('/',(req,res)=>{
-    res.send("<H1> NAMASTE </H1>")
-})
+// app.use('/',(req,res)=>{
+//     res.send("<H1> NAMASTE </H1>")
+// })
 
 
 app.listen(PORT, () => {

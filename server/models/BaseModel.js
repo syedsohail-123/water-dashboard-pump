@@ -4,6 +4,7 @@ import {
   UpdateCommand,
   DeleteCommand,
   ScanCommand,
+  QueryCommand,
 } from "@aws-sdk/lib-dynamodb";
 
 export const createRepository = (tableName, client) => {
@@ -60,5 +61,35 @@ export const createRepository = (tableName, client) => {
     return result.Items;
   };
 
-  return { getById, create, update, remove, getAll };
+   /**
+   * Get all items where a given field matches a value.
+   * Uses Query if possible (field is part of key schema), otherwise Scan + Filter.
+   */
+  const getByField = async (fieldName, value) => {
+    try {
+      // Try query first
+      const result = await client.send(
+        new QueryCommand({
+          TableName: tableName,
+          IndexName: undefined, // set a GSI name here if using one
+          KeyConditionExpression: "#field = :val",
+          ExpressionAttributeNames: { "#field": fieldName },
+          ExpressionAttributeValues: { ":val": value },
+        })
+      );
+      return result.Items;
+    } catch (err) {
+      // Fallback to scan + filter
+      const result = await client.send(
+        new ScanCommand({
+          TableName: tableName,
+          FilterExpression: "#field = :val",
+          ExpressionAttributeNames: { "#field": fieldName },
+          ExpressionAttributeValues: { ":val": value },
+        })
+      );
+      return result.Items;
+    }
+  };
+  return { getById, create, update,getByField, remove, getAll };
 };
