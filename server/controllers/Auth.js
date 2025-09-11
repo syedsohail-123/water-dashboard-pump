@@ -269,7 +269,8 @@ export const googleOuth = async (req, res) => {
         return res.status(200).json({
             success:true,
             message:"User does Not exist",
-            navigateTo:"complete-profile"
+            navigateTo:"complete-profile",
+            state:"signUp"
         })
     }
     // user exist
@@ -294,8 +295,10 @@ export const googleOuth = async (req, res) => {
     return res.cookie("access_token",token,options).status(200).json({
         success:true,
         message:"google Login successful",
+        navigateTo:"/",
         user: updatedUser,
-        token
+        token,
+         state:"login"
     })
   } catch (error) {
     console.error("Error in sendOtp: ", error);

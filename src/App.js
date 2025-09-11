@@ -4,6 +4,10 @@ import './App.css';
 import BasePlan from './pages/BasePlan';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import SignUp from './pages/SignUp';
+import CompleteProfile from './pages/CompleteProfile';
+import VerifyEmail from './pages/VerifyEmail';
+import PrivateRoute from './components/auth/PrivateRoute';
 
 
 function App() {
@@ -11,8 +15,17 @@ function App() {
     <div className="App">
       <Routes>
         <Route path='/'>
-          <Route path='home' element={<Home/>}/>
-          <Route index element={<Login/>}/>
+        
+          <Route index element={
+            <PrivateRoute>
+              <Home/>
+            </PrivateRoute>
+          }/>
+       
+          <Route path='login' element={<Login/>}/>
+          <Route path='signUp' element={<SignUp/>}/>
+          <Route path='complete-profile' element={<CompleteProfile/>}/>
+          <Route path='verify-email' element={<VerifyEmail/>}/>
           <Route path='plan' element={<BasePlan/>}/>
         </Route>
       </Routes>
