@@ -29,7 +29,7 @@ export function sendOtp(email,navigate){
             navigate("/verify-email")
         } catch (error) {
             console.error("Error in sendOtp-f ",error);
-            toast.error(error)
+            toast.error(error.response.data.message)
         }
         dispatch(setLoading(false));
         toast.dismiss(toastId)
@@ -53,7 +53,7 @@ export function verifyOtp(email,otp,navigate){
             navigate("/complete-profile")
         } catch (error) {
             console.error("Error in verifyOtp-f ",error);
-            toast.error(error)
+            toast.error(error.response.data.message)
         }
         dispatch(setLoading(false));
         toast.dismiss(toastId)
@@ -103,6 +103,7 @@ export function signUp(firstName,lastName,email,password,conformPassword,navigat
             navigate("/")
         } catch (error) {
             console.error("Error in signUp-f ",error);
+            console.warn("w t: ",error?.response?.data?.message)
             toast.error(error.response.data.message)
         }
         dispatch(setLoading(false));
@@ -124,18 +125,20 @@ export function googleOuth(email,user,navigate){
                 return;
             }
             dispatch(setSignUpData({email}))
+            dispatch(setToken(JSON.stringify(res.data.token)))
             if(res.data.state==="login"){
                 console.log("TOKEN SET")
                 localStorage.setItem("flostatToken", JSON.stringify(res.data.token));
-                navigate(`/`)
+
+                navigate("/")
             }else{
                 navigate(`/complete-profile`)
             }
-            toast.success(res.data.message)
+            // toast.success(res.data.message)
             
         } catch (error) {
             console.error("Error in googleOuth-f ",error);
-            toast.error(error)
+            toast.error(error.response.data.message)
         }
         dispatch(setLoading(false));
         toast.dismiss(toastId)

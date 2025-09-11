@@ -38,11 +38,11 @@ const SignUpForm = () => {
         try {
         const result = await signInWithPopup(auth,googleProvider);
         const user = result.user;   
-        setFormData((prev)=>({
-            ...prev,["email"]:user.email
-        })); 
-        console.log("FORMDATA: ",formData)
-        dispatch(setSignUpData(formData))
+        // setFormData((prev)=>({
+        //     ...prev,["email"]:user.email
+        // })); 
+        // console.log("FORMDATA: ",formData)
+        // dispatch(setSignUpData(formData))
         dispatch(googleOuth(user.email,user,navigate));
         } catch (error) {
           console.error("Error f ",error)
