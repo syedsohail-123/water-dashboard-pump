@@ -111,9 +111,26 @@ export const getSingleOrg = async (req, res) => {
 // get all user of org
 export const getAllUsersForOrg = async (req, res) => {
   try {
-    
+    const org_id = req.params.org_id;
+    console.log("org id",org_id)
+    if(!org_id){
+      return res.status(400).json({
+      success: false,
+      message: "org_id not found!"
+    });
+  }
+    const org = await OrgRepository.getById({ org_id});
+    if(!org){
+        return res.status(404).json({
+          success:false,
+          message:"Org not found!"
+        })
+    }
+    const userOfOrgId = await UserOrgRepository.getByField("org_id",org_id);
+    console.log("User of org_id: ",userOfOrgId)
     return res.status(200).json({
       success: true,
+      users:userOfOrgId,
       message: "get all users"
     });
   } catch (error) {

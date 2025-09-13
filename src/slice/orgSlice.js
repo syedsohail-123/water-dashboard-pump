@@ -1,19 +1,23 @@
-// import { createSlice } from "@reduxjs/toolkit"
+import { createSlice } from "@reduxjs/toolkit"
 
-// const initialState = {
-//     userOrgs: null,
+const initialState = {
+    orgUsers: null,
+    org_id:null
 
-// }
+}
 
-// const orgSlice = createSlice({
-//     name:"org",
-//     initialState,
-//     reducers:{
-//         setUsersOrg:(state,action)=>{
-//             state.userOrgs = action.payload;
-//         },
-//     }
-// })
+const orgSlice = createSlice({
+    name:"org",
+    initialState,
+    reducers:{
+        setOrgUsers:(state,action)=>{
+            state.orgUsers = action.payload;
+        },
+        setOrgId:(state,action)=>{
+            state.org_id = action.payload;
+        }
+    }
+})
 
-// export const { setUsersOrg} = orgSlice.actions;
-// export default orgSlice.reducer;
+export const { setOrgId,setOrgUsers} = orgSlice.actions;
+export default orgSlice.reducer;

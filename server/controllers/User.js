@@ -1,5 +1,6 @@
-import { UserOrgRepository } from "../models/Models.js";
-
+import { OrgRepository, UserOrgRepository, UserRepository } from "../models/Models.js";
+import { v4 as uuidv4 } from "uuid";
+import { roles, roleStatus } from "../utils/constants.js";
 
 // get_all_orgs_of_user
 export const getAllOrgsOfUser = async (req, res) => {
@@ -10,6 +11,100 @@ export const getAllOrgsOfUser = async (req, res) => {
         message:"email not their token missing or expire!"
     })
     
+    const queryUserOrgTable = await UserOrgRepository.getByField("email",email);
+    console.log("ALL ORGS: ",queryUserOrgTable)
+    return res.status(200).json({
+      success: true,
+      orgs:queryUserOrgTable,
+      message: "get all orgs"
+    });
+  } catch (error) {
+    console.error("Error in get_all_orgs_of_user-b:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+// invite user
+export const inviteUser = async (req, res) => {
+  try {
+    const { email, org_id,role} = req.body;
+    if( !email || !org_id || !role){
+       return res.status(400).json({
+        success:false,
+        message:"params missing!"
+    })
+    }
+    const existingUser = await UserRepository.getById({email});
+    console.log("User: ",existingUser)
+    if(!existingUser){
+       return res.status(400).json({
+        success:false,
+        message:"User does Not exist!"
+    })
+    }
+    const org = await OrgRepository.getById({org_id});
+    if(!org){
+      return res.status(400).json({
+        success:false,
+        message:"Org does Not exist!"
+    })
+    }
+    const entryUserOrgRole = await UserOrgRepository.create({
+            email,
+            org_id,
+            orgName:org?.orgName,
+            role,
+            status:roleStatus.PENDING
+        })
+
+    console.log("ALL ORGS: ",entryUserOrgRole)
+    const queryUserOrgTable = await UserOrgRepository.getByField("org_id",org_id);
+    console.log("ALL Users: ",queryUserOrgTable)
+    return res.status(200).json({
+      success: true,
+      users:queryUserOrgTable,
+      message: "get all orgs"
+    });
+  } catch (error) {
+    console.error("Error in get_all_orgs_of_user-b:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+
+// accepte invitation
+
+export const acceptInvite = async (req, res) => {
+  try {
+    const { email} = req.user;
+    const {org_id}  = req.body;
+    if( !org_id){
+       return res.status(400).json({
+        success:false,
+        message:"params missing!"
+    })
+    }
+    
+    // const org = await OrgRepository.getById({org_id});
+    // if(!org){
+    //   return res.status(400).json({
+    //     success:false,
+    //     message:"Org does Not exist!"
+    // })
+    // }
+
+    const updateInvite = await UserOrgRepository.update({email, org_id},{
+      status:roleStatus.ACTIVE
+    })
+    console.log("Role update: ",updateInvite);
     const queryUserOrgTable = await UserOrgRepository.getByField("email",email);
     console.log("ALL ORGS: ",queryUserOrgTable)
     return res.status(200).json({

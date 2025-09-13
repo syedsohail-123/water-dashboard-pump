@@ -11,7 +11,7 @@ const userSlice = createSlice({
     reducers:{
         setUserOrgs:(state,action)=>{
             state.userOrgs = action.payload;
-        },
+        }
     }
 })
 

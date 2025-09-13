@@ -7,17 +7,18 @@ const {
     UPDATE_ORG,
     GET_ALL_USERS_FOR_ORG,
     GET_SINGLE_ORG,
-    DELETE_ORG
+    DELETE_ORG,
 } = orgEndpoints;
 // get all users for org
 export const getAllUsersForOrg = async (org_id,token)=>{
     let result = null;
 
     const toastId = toast.loading("Loading...");
-    GET_ALL_USERS_FOR_ORG.replace(":org_id",org_id);
-    console.log("Url: ",GET_ALL_USERS_FOR_ORG);
+    console.log("ORG IN : ",org_id)
+    const url = GET_ALL_USERS_FOR_ORG.replace(":org_id",org_id);
+    console.log("Url: ",url);
     try {
-        const res = await apiClient("GET",GET_ALL_USERS_FOR_ORG,null,{
+        const res = await apiClient("GET",url,null,{
             Authorization:`Bearer ${token}`,
         })
         console.log("REs: getAll users ",res);
@@ -25,7 +26,7 @@ export const getAllUsersForOrg = async (org_id,token)=>{
             toast.error(res.data.message);
             return;
         }
-        result = res.data.orgs;
+        result = res.data.users;
         toast.success(res.data.message);
     } catch (error) {
         console.log("Error in getall users for org ",error);

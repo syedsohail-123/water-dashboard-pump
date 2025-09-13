@@ -3,7 +3,9 @@ import { userEndpoints } from "..";
 import { apiClient } from "../httpClient";
 
 const {
-    GET_ALL_ORG_OF_USER
+    GET_ALL_ORG_OF_USER,
+    INVITE_USER_API,
+    ACCEPT_INVITE_API
 } = userEndpoints;
 //  GET_ALL_ORG_OF_USER
 export const getAllOrgsOfUser = async (token)=>{
@@ -24,6 +26,59 @@ export const getAllOrgsOfUser = async (token)=>{
         toast.success(res.data.message);
     } catch (error) {
         console.log("Error in GET_ALL_ORG_OF_USER users for org ",error);
+        toast.error(error.response.data.message);
+    }
+    toast.dismiss(toastId);
+    return result;
+}
+// INVITE_USER_API
+export const inviteUser = async (email,org_id,role,token)=>{
+    let result = null;
+
+    const toastId = toast.loading("Loading...");
+    console.log("ALL org token:",token)
+    try {
+        const res = await apiClient("POST",INVITE_USER_API,{
+            email,org_id,role
+        },{
+            Authorization:`Bearer ${token}`,
+        })
+        console.log("REs: INVITE_USER_API users ",res);
+        if(!res.data.success){
+            toast.error(res.data.message);
+            return;
+        }
+        result = res.data.users;
+        toast.success(res.data.message);
+    } catch (error) {
+        console.log("Error in INVITE_USER_API users for org ",error);
+        toast.error(error.response.data.message);
+    }
+    toast.dismiss(toastId);
+    return result;
+}
+// ACCEPT_INVITE_API
+export const acceptInvite = async (org_id,token)=>{
+    let result = null;
+
+    const toastId = toast.loading("Loading...");
+    console.log("ALL org token:",token)
+    try {
+        const res = await apiClient("PUT",ACCEPT_INVITE_API,
+            {
+                org_id
+            },{
+            Authorization:`Bearer ${token}`,
+        })
+        console.log("REs: ACCEPT_INVITE_API users ",res);
+        if(!res.data.success){
+            toast.error(res.data.message);
+            return;
+        }
+        result = res.data.orgs;
+        toast.success(res.data.message);
+    } catch (error) {
+        console.log("Error in ACCEPT_INVITE_API users for org ",error);
         toast.error(error.response.data.message);
     }
     toast.dismiss(toastId);

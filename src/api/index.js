@@ -18,4 +18,6 @@ export const orgEndpoints = {
 
 export const userEndpoints = {
     GET_ALL_ORG_OF_USER: BASE_URL+"/user/getOrgsUser",
+    INVITE_USER_API: BASE_URL+"/user/inviteUser",
+    ACCEPT_INVITE_API: BASE_URL+"/user/acceptInvite"
 }
