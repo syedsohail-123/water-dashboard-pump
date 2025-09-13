@@ -4,6 +4,12 @@ export const roles = {
     CONTROLLER:"controller",
     GUEST:"guest"
 }
+export const giveRoles = [
+     
+        "admin",
+        "controller",
+        "guest"
+]
 
 export const roleStatus = {
     PENDING:"pending",

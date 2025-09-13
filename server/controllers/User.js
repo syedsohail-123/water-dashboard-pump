@@ -53,6 +53,15 @@ export const inviteUser = async (req, res) => {
         message:"Org does Not exist!"
     })
     }
+    const userInOrg = await UserOrgRepository.getById({email,org_id});
+    console.log("Userin org: ",userInOrg);
+
+    if(userInOrg){
+      return res.status(404).json({
+        success:false,
+        message:"User Already in  org"
+      })
+    }
     const entryUserOrgRole = await UserOrgRepository.create({
             email,
             org_id,
@@ -121,3 +130,99 @@ export const acceptInvite = async (req, res) => {
     });
   }
 };
+
+// updateAccess
+export const updateAccess = async (req,res)=>{
+  try {
+    // role change 
+    const {email,role,org_id} = req.body;
+    if(!email || !role || !org_id){
+      return res.status(404).json({
+        success:false,
+        message:"Some params missing"
+      })
+    }
+
+   
+    const userInOrg = await UserOrgRepository.getById({email,org_id});
+    console.log("Userin org: ",userInOrg);
+
+    if(!userInOrg){
+      return res.status(404).json({
+        success:false,
+        message:"No user in this org"
+      })
+    }
+     if(userInOrg.role===roles.SUPER_ADMIN){
+       return res.status(400).json({
+        success:false,
+        message:"You can't update root user"
+       })
+    }
+
+    await UserOrgRepository.update({email,org_id},{role});
+
+    const users  = await UserOrgRepository.getByField("org_id",org_id);
+
+    return res.status(200).json({
+      success:true,
+      message:"Role Update",
+      users
+    })
+
+
+    
+  } catch (error) {
+     console.error("Error in get_all_orgs_of_user-b:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+}
+
+//  removeUser
+export const removeUser = async (req,res)=>{
+  try {
+    const {email,org_id,role} = req.body;
+
+    if(!email || !org_id || !role){
+      return res.status(404).json({
+        success:false,
+        message:"Some params missing"
+      })
+    }
+    if(role===roles.SUPER_ADMIN){
+       return res.status(400).json({
+        success:false,
+        message:"You can't remove root user"
+       })
+    }
+    const userInOrg = await UserOrgRepository.getById({email,org_id});
+    console.log("Userin org: ",userInOrg);
+    if(!userInOrg){
+      return res.status(404).json({
+        success:false,
+        message:"No user in this org"
+      })
+    }
+
+    await UserOrgRepository.remove({email,org_id});
+
+    const users = await UserOrgRepository.getByField("org_id",org_id);
+    return res.status(200).json({
+      success:true,
+      message:"Removed user "+email,
+      users
+    })
+
+  } catch (error) {
+     console.error("Error in deleteUser-b:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+}

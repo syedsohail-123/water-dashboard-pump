@@ -9,7 +9,7 @@ router.post("/", verifyAuth,createOrg)
 router.get("/:org_id",getSingleOrg)
 router.put("/",updateOrg)
 router.delete("/:org_id",deleteOrg)
-// add verify auth and root or admin permit
+// add verify auth and root or admin permit 
 router.get('/:org_id/users', verifyAuth,getAllUsersForOrg);
 
 
