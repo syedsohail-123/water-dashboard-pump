@@ -16,3 +16,9 @@ export const roleStatus = {
     ACTIVE:"active",
     DEACTIVE:"deactive"
 }
+export const deviceType = [
+    "pump",
+    "sump",
+    "tank",
+    "valve"
+]

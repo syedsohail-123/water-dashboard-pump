@@ -21,6 +21,15 @@ export const UserOrgRepository = createRepository(
   ddbDocClient
 );
 
+export const DeviceRepository = createRepository(
+  process.env.DEVICE_TABLE, // "DEVICE_TABLE"
+  ddbDocClient
+);
+
+export const DeviceTokenRepository = createRepository(
+  process.env.DEVICE_TOKEN_TABLE, // "DEVICE_TOKEN_TABLE"
+  ddbDocClient
+);
 // export const ProductRepository = createRepository(
 //   process.env.PRODUCT_TABLE, // "Products"
 //   ddbDocClient

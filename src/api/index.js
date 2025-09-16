@@ -23,3 +23,8 @@ export const userEndpoints = {
     UPDATE_ACCESS_API: BASE_URL+"/user/updateAccess",
     REMORE_USER_API: BASE_URL+"/user/removeUser"
 }
+export const deviceEndpoints = {
+    DEVICE_CREATE: BASE_URL+"/device/create",
+    DEVICE_REGISTER: BASE_URL+"/device/register",
+    GET_ORG_ALL_DEVICE: BASE_URL+"/device/getOrgDevices"
+}

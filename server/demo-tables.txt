@@ -48,3 +48,28 @@ aws dynamodb create-table ^
   --endpoint-url http://localhost:8000 ^
   --region local
   
+
+
+aws dynamodb create-table \
+  --table-name deviceTable \
+  --attribute-definitions \
+      AttributeName=org_id,AttributeType=S \
+      AttributeName=device_id,AttributeType=S \
+  --key-schema \
+      AttributeName=org_id,KeyType=HASH \
+      AttributeName=device_id,KeyType=RANGE \
+  --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 \
+  --endpoint-url http://localhost:8000 \
+  --region local
+
+  
+
+  aws dynamodb create-table ^
+  --table-name DeviceTokensTable ^
+  --attribute-definitions ^
+      AttributeName=token_id,AttributeType=S ^
+  --key-schema ^
+      AttributeName=token_id,KeyType=HASH ^
+  --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 ^
+  --endpoint-url http://localhost:8000 ^
+  --region local

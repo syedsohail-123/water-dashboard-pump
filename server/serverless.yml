@@ -1,53 +1,41 @@
 # "org" ensures this Service is used with the correct Serverless Framework Access Key.
-org: harshitchopde
+org: chopdeharshit
 # "app" enables Serverless Framework Dashboard features and sharing them with other Services.
-app: aws-team-dashboard
-# "service" is the name of this project. This will also be added to your AWS resource names.
-service: aws-team-dashboard-lambda
+app: aws-team-dashboad
 
-stages:
-  default:
-    params:
-      tableName: "users-table-${sls:stage}"
+service: aws-team-dashboard-nodejs20
 
 provider:
   name: aws
   runtime: nodejs20.x
-  # Uncomment to easily set up a custom domain. Read the docs for more details:
-  # https://www.serverless.com/framework/docs/providers/aws/guide/domains
-  # domain: api.example.com
-  iam:
-    role:
-      statements:
-        - Effect: Allow
-          Action:
-            - dynamodb:Query
-            - dynamodb:Scan
-            - dynamodb:GetItem
-            - dynamodb:PutItem
-            - dynamodb:UpdateItem
-            - dynamodb:DeleteItem
-          Resource:
-            - Fn::GetAtt: [UsersTable, Arn]
-  environment:
-    USERS_TABLE: ${param:tableName}
-
+  timeout: 20
+  region: ap-south-1
+  iamRoleStatements:
+  - Effect: Allow
+    Action:
+      - dynamodb:Query
+      - dynamodb:Scan
+      - dynamodb:GetItem
+      - dynamodb:PutItem
+      - dynamodb:UpdateItem
+      - dynamodb:DeleteItem
+    Resource:
+      - arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*
+package:
+  patterns:
+    - '!node_modules/.cache/**'
+    - '!.env'
+    - '!.env.*'
+    - '!docker-compose.yml'
+    - '!README.md'
+    
 functions:
   api:
     handler: index.handler
     events:
-      - httpApi: "*"
-
-resources:
-  Resources:
-    UsersTable:
-      Type: AWS::DynamoDB::Table
-      Properties:
-        AttributeDefinitions:
-          - AttributeName: userId
-            AttributeType: S
-        KeySchema:
-          - AttributeName: userId
-            KeyType: HASH
-        BillingMode: PAY_PER_REQUEST
-        TableName: ${param:tableName}
+      - httpApi:
+          path: /{proxy+} # wildcard routing for all paths
+          method: any
+  
+plugins:
+  - serverless-offline

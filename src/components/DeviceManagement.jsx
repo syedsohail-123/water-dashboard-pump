@@ -1,148 +1,192 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+// import { getAllDevicesForOrg } from "../api/operations/deviceApis";
+
+import { Edit, Trash2, QrCode } from "lucide-react";
+import CreateDeviceModal from "./device/CreateDeviceModal";
+import QrRegisterModal from "./device/QrRegisterModal";
+import { getOrgAllDevice } from "../api/operations/deviceApis";
+import { setDevices } from "../slice/deviceSlice";
+import { setOrgId } from "../slice/orgSlice";
 
 const DeviceManagement = () => {
-  const [showForm, setShowForm] = useState(false);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { token } = useSelector((state) => state.auth);
 
-  const devices = [
-    { id: "Pump_a1", parent: "Sump_1", block: "A", type: "Pump", number: 1 },
-    { id: "Sump_1", parent: "-", block: "A,B", type: "Sump", number: 1 },
-    { id: "Pump_b1", parent: "Sump_1", block: "B", type: "Pump", number: 1 },
-    { id: "Valve_a1", parent: "Pump_a1", block: "A", type: "Valve", number: 1 },
-    { id: "Valve_a2", parent: "Pump_a1", block: "A", type: "Valve", number: 2 },
-    { id: "Tank_a1", parent: "Valve_a1", block: "A", type: "Tank", number: 1 },
-  ];
+  const { devices} = useSelector(state=> state.device)
+  const [modalMode, setModalMode] = useState(null); // "create" | "qr" | "update" | "remove"
+  const [selectedDevice, setSelectedDevice] = useState(null);
 
-  const [form, setForm] = useState({
-    type: "",
-    number: "",
-    block: "",
-    parent: "",
-  });
+  const location = useLocation();
+  const org_id = location.pathname.split("/")[2];
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  useEffect(() => {
+    const fetchDevices = async () => {
+      // const result = await getAllDevicesForOrg(org_id, token);
+      const result = await getOrgAllDevice(org_id,token);
+      console.log("FETCJ REJ: ",result)
+      if(result){
+        dispatch(setDevices(result))
+      }
+      // if (result?.devices) {
+      //   setDevices(result.devices);
+      // } else {
+        // toast.error("Failed to fetch devices");
+      // }
+    };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("New Device Created:", form);
-    setShowForm(false); // close form after submit
-  };
+    if (org_id) {
+      console.log("ORg: ",org_id )
+      dispatch(setOrgId(org_id));
+      fetchDevices();
+    } else {
+      toast.error("Org Id not Found!");
+      navigate("/");
+    }
+  }, [org_id, dispatch, navigate, token]);
 
   return (
-    <div className="p-6 w-full">
-      <h1 className="text-2xl font-bold mb-6">Device Management</h1>
+    <>
+      <div className="p-6 w-full">
+        {/* Title + Buttons */}
+        <div className="flex items-center gap-4 mb-6 border-b pb-3">
+          <h1 className="text-2xl font-bold">Device Management</h1>
 
-      {!showForm ? (
-        <>
-          {/* Add Device Button */}
+          {/* Create Device */}
           <button
-            onClick={() => setShowForm(true)}
-            className="mb-6 border-2 border-dashed border-blue-400 px-6 py-2 rounded-lg text-blue-500 hover:bg-blue-50"
+            onClick={() => {
+              setModalMode("create");
+              setSelectedDevice(null);
+            }}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700"
           >
-            Add Device +
+            + Create Device
           </button>
 
-          {/* Devices Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse bg-white shadow rounded-lg">
-              <thead>
-                <tr className="bg-gray-100 text-left">
-                  <th className="p-3 border">Device_Id</th>
-                  <th className="p-3 border">Parent_Id</th>
-                  <th className="p-3 border">Block_No</th>
-                  <th className="p-3 border">Device_Type</th>
-                  <th className="p-3 border">DeviceNumber</th>
-                </tr>
-              </thead>
-              <tbody>
-                {devices.map((device, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="p-3 border">{device.id}</td>
-                    <td className="p-3 border">{device.parent}</td>
-                    <td className="p-3 border">{device.block}</td>
-                    <td className="p-3 border">{device.type}</td>
-                    <td className="p-3 border">{device.number}</td>
+          {/* QR Register */}
+          <button
+            onClick={() => {
+              setModalMode("qr");
+              setSelectedDevice(null);
+            }}
+            className="bg-green-600 text-white px-4 py-2 rounded-lg shadow hover:bg-green-700 flex items-center gap-2"
+          >
+            <QrCode size={18} /> QR Register
+          </button>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto bg-white shadow rounded-lg">
+          <table className="min-w-full border border-gray-200 rounded-lg overflow-hidden">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-left">
+                  Device Id or Device name
+                </th>
+                <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-left">
+                  Device Type
+                </th>
+                <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-left">
+                  Created By
+                </th>
+                <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-left">
+                  Created At
+                </th>
+                <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-left">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-right">
+                  Options
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {devices && devices.length > 0 ? (
+                devices.map((device, index) => (
+                  <tr
+                    key={index}
+                    className="border-t hover:bg-gray-50 transition"
+                  >
+                    {/* Device ID */}
+                    <td className="px-6 py-3 text-left">{device?.device_name || device.device_id}</td>
+                    {/* Device Type */}
+                    <td className="px-6 py-3 text-left">{device?.device_type}</td>
+
+                    {/* Created By */}
+                    <td className="px-6 py-3 text-left">{device.created_by}</td>
+
+                    {/* Created At */}
+                    <td className="px-6 py-3 text-left">
+                      {new Date(device.created_at).toLocaleString()}
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-6 py-3 text-left">
+                      <span
+                        className={`px-3 py-1 text-xs rounded-full ${
+                          device.status?.toLowerCase() === "active"
+                            ? "bg-green-100 text-green-600"
+                            : device.status?.toLowerCase() === "pending"
+                            ? "bg-yellow-100 text-yellow-600"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {device.status || "unknown"}
+                      </span>
+                    </td>
+
+                    {/* Options */}
+                    <td className="px-6 py-3 text-right flex justify-end gap-3">
+                      {/* Edit */}
+                      <button
+                        onClick={() => {
+                          setModalMode("update");
+                          setSelectedDevice(device);
+                        }}
+                        className="p-2 text-blue-500 hover:bg-blue-50 rounded-full"
+                        title="Edit device"
+                      >
+                        <Edit size={18} />
+                      </button>
+
+                      {/* Delete */}
+                      <button
+                        onClick={() => {
+                          setModalMode("remove");
+                          setSelectedDevice(device);
+                        }}
+                        className="p-2 text-red-500 hover:bg-red-50 rounded-full"
+                        title="Remove device"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      ) : (
-        /* Device Form */
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-4 bg-white p-6 shadow rounded-lg"
-        >
-          <h2 className="text-xl font-bold mb-4">Create Device</h2>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="5" className="text-center text-gray-500 py-6">
+                    No devices found for this org.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-          <div>
-            <label className="block mb-1 font-medium">Device Type</label>
-            <input
-              type="text"
-              name="type"
-              value={form.type}
-              onChange={handleChange}
-              placeholder="Choose device type"
-              className="w-full border rounded p-2"
-            />
-          </div>
-
-          <div>
-            <label className="block mb-1 font-medium">Device Number</label>
-            <input
-              type="number"
-              name="number"
-              value={form.number}
-              onChange={handleChange}
-              placeholder="Number"
-              className="w-full border rounded p-2"
-            />
-          </div>
-
-          <div>
-            <label className="block mb-1 font-medium">Block No</label>
-            <input
-              type="text"
-              name="block"
-              value={form.block}
-              onChange={handleChange}
-              placeholder="Choose block number"
-              className="w-full border rounded p-2"
-            />
-          </div>
-
-          <div>
-            <label className="block mb-1 font-medium">Parent Id</label>
-            <input
-              type="text"
-              name="parent"
-              value={form.parent}
-              onChange={handleChange}
-              placeholder="Choose parent ID"
-              className="w-full border rounded p-2"
-            />
-          </div>
-
-          <div className="flex gap-3">
-            <button
-              type="submit"
-              className="flex-1 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
-            >
-              Create Device
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="flex-1 py-2 bg-gray-300 text-black rounded-lg hover:bg-gray-400"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
+      {/* Modals */}
+      {modalMode === "create" && (
+        <CreateDeviceModal setModalMode={setModalMode} device={selectedDevice} />
       )}
-    </div>
+
+      {modalMode === "qr" && (
+        <QrRegisterModal setModalMode={setModalMode} />
+      )}
+    </>
   );
 };
 

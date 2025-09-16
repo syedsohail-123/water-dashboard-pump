@@ -10,3 +10,9 @@ export const roleStatus = {
     ACTIVE:"active",
     DEACTIVE:"deactive"
 }
+
+export const deviceStatus = {
+    PENDING:"pending",
+    ACTIVE:"active",
+    DEACTIVE:"deactive"
+}
