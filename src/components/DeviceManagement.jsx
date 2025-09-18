@@ -17,7 +17,7 @@ const DeviceManagement = () => {
   const dispatch = useDispatch();
   const { token } = useSelector((state) => state.auth);
 
-  const { devices} = useSelector(state=> state.device)
+  const { devices } = useSelector((state) => state.device);
   const [modalMode, setModalMode] = useState(null); // "create" | "qr" | "update" | "remove"
   const [selectedDevice, setSelectedDevice] = useState(null);
 
@@ -27,20 +27,20 @@ const DeviceManagement = () => {
   useEffect(() => {
     const fetchDevices = async () => {
       // const result = await getAllDevicesForOrg(org_id, token);
-      const result = await getOrgAllDevice(org_id,token);
-      console.log("FETCJ REJ: ",result)
-      if(result){
-        dispatch(setDevices(result))
+      const result = await getOrgAllDevice(org_id, token);
+      console.log("FETCJ REJ: ", result);
+      if (result) {
+        dispatch(setDevices(result));
       }
       // if (result?.devices) {
       //   setDevices(result.devices);
       // } else {
-        // toast.error("Failed to fetch devices");
+      // toast.error("Failed to fetch devices");
       // }
     };
 
     if (org_id) {
-      console.log("ORg: ",org_id )
+      console.log("ORg: ", org_id);
       dispatch(setOrgId(org_id));
       fetchDevices();
     } else {
@@ -79,12 +79,13 @@ const DeviceManagement = () => {
           </button>
 
           {/* Add Block */}
-          <button   className="bg-red-600 text-white px-4 py-2 rounded-lg shadow hover:bg-red-700 flex items-center gap-2"
- 
-          onClick={()=>{
-            setModalMode("block")
-            setSelectedDevice(null)
-          }}>
+          <button
+            className="bg-red-600 text-white px-4 py-2 rounded-lg shadow hover:bg-red-700 flex items-center gap-2"
+            onClick={() => {
+              setModalMode("block");
+              setSelectedDevice(null);
+            }}
+          >
             + Create Block
           </button>
         </div>
@@ -101,10 +102,11 @@ const DeviceManagement = () => {
                   Device Type
                 </th>
                 <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-left">
+                 
                   Created By
                 </th>
                 <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-left">
-                  Created At
+                   Block Id
                 </th>
                 <th className="px-6 py-3 text-sm font-semibold text-gray-700 text-left">
                   Status
@@ -122,16 +124,21 @@ const DeviceManagement = () => {
                     className="border-t hover:bg-gray-50 transition"
                   >
                     {/* Device ID */}
-                    <td className="px-6 py-3 text-left">{device?.device_name || device.device_id}</td>
+                    <td className="px-6 py-3 text-left">
+                      {device?.device_name || device.device_id}
+                    </td>
                     {/* Device Type */}
-                    <td className="px-6 py-3 text-left">{device?.device_type}</td>
+                    <td className="px-6 py-3 text-left">
+                      {device?.device_type}
+                    </td>
 
                     {/* Created By */}
                     <td className="px-6 py-3 text-left">{device.created_by}</td>
 
-                    {/* Created At */}
+                    {/* Created At || -> Block ID */}
                     <td className="px-6 py-3 text-left">
-                      {new Date(device.created_at).toLocaleString()}
+                      {device?.block_id}
+                      {/* {new Date(device.created_at).toLocaleString()} */}
                     </td>
 
                     {/* Status */}
@@ -191,15 +198,24 @@ const DeviceManagement = () => {
 
       {/* Modals */}
       {modalMode === "create" && (
-        <CreateDeviceModal setModalMode={setModalMode} device={selectedDevice} />
+        <CreateDeviceModal
+          setModalMode={setModalMode}
+          device={selectedDevice}
+        />
       )}
 
-      {modalMode === "qr" && (
+      {/* {modalMode === "qr" && (
         <QrRegisterModal setModalMode={setModalMode} />
+      )} */}
+
+      {["qr", "update", "remove"].includes(modalMode) && (
+        <QrRegisterModal
+          setModalMode={setModalMode}
+          modalMode={modalMode}
+          device={selectedDevice}
+        />
       )}
-      {modalMode ==="block" && (
-        <BlockModel setModalMode={setModalMode}/>
-      )}
+      {modalMode === "block" && <BlockModel setModalMode={setModalMode} />}
     </>
   );
 };

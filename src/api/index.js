@@ -27,6 +27,8 @@ export const userEndpoints = {
 
 export const deviceEndpoints = {
     DEVICE_CREATE: BASE_URL+"/device/create",
+    DEVICE_UPDATE: BASE_URL+"/device/updateDevice",
+    DEVICE_DELETE: BASE_URL+"/device/deleteDevice",
     DEVICE_REGISTER: BASE_URL+"/device/register",
     GET_ORG_ALL_DEVICE: BASE_URL+"/device/getOrgDevices",
     GET_DEVICE_PARENTS_API: BASE_URL+"/device/getDeviceParents",
