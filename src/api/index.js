@@ -23,8 +23,16 @@ export const userEndpoints = {
     UPDATE_ACCESS_API: BASE_URL+"/user/updateAccess",
     REMORE_USER_API: BASE_URL+"/user/removeUser"
 }
+
+
 export const deviceEndpoints = {
     DEVICE_CREATE: BASE_URL+"/device/create",
     DEVICE_REGISTER: BASE_URL+"/device/register",
-    GET_ORG_ALL_DEVICE: BASE_URL+"/device/getOrgDevices"
+    GET_ORG_ALL_DEVICE: BASE_URL+"/device/getOrgDevices",
+    GET_DEVICE_PARENTS_API: BASE_URL+"/device/getDeviceParents",
+    UPDATE_BLOCK_API: BASE_URL+"/device/block/updateBlock",
+    CREATE_BLOCK_API: BASE_URL+"/device/block/createBlock",
+    DELETE_BLOCK_API: BASE_URL+"/device/block/deleteBlock",
+    GET_BLOCK_BY_ID: BASE_URL+"/device/block/getBlockById",
+    GET_BLOCKS_OF_ORGID: BASE_URL+"/device/block/getBlocksOfOrgId"
 }

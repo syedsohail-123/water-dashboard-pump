@@ -91,5 +91,68 @@ export const createRepository = (tableName, client) => {
       return result.Items;
     }
   };
-  return { getById, create, update,getByField, remove, getAll };
+
+  /**
+ * Get all items where given fields match values.
+ * Uses Query if possible (when fields match key schema), otherwise Scan + Filter.
+ *
+ * @param {Object} fieldValues - key-value pairs of fields and values
+ */
+const getByFields = async (fieldValues) => {
+  try {
+    // Build KeyConditionExpression (only works if fields match a key or GSI)
+    const expressions = [];
+    const ExpressionAttributeNames = {};
+    const ExpressionAttributeValues = {};
+
+    Object.entries(fieldValues).forEach(([field, value], i) => {
+      const nameKey = `#f${i}`;
+      const valueKey = `:v${i}`;
+      ExpressionAttributeNames[nameKey] = field;
+      ExpressionAttributeValues[valueKey] = value;
+      expressions.push(`${nameKey} = ${valueKey}`);
+    });
+
+    const KeyConditionExpression = expressions.join(" AND ");
+
+    // Try query
+    const result = await client.send(
+      new QueryCommand({
+        TableName: tableName,
+        IndexName: undefined, // set if using a GSI
+        KeyConditionExpression,
+        ExpressionAttributeNames,
+        ExpressionAttributeValues,
+      })
+    );
+    return result.Items;
+  } catch (err) {
+    // Fallback to Scan + Filter
+    const filterExpressions = [];
+    const ExpressionAttributeNames = {};
+    const ExpressionAttributeValues = {};
+
+    Object.entries(fieldValues).forEach(([field, value], i) => {
+      const nameKey = `#f${i}`;
+      const valueKey = `:v${i}`;
+      ExpressionAttributeNames[nameKey] = field;
+      ExpressionAttributeValues[valueKey] = value;
+      filterExpressions.push(`${nameKey} = ${valueKey}`);
+    });
+
+    const FilterExpression = filterExpressions.join(" AND ");
+
+    const result = await client.send(
+      new ScanCommand({
+        TableName: tableName,
+        FilterExpression,
+        ExpressionAttributeNames,
+        ExpressionAttributeValues,
+      })
+    );
+    return result.Items;
+  }
+};
+
+  return { getById, create, update,getByField,getByFields, remove, getAll };
 };

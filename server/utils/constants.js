@@ -16,3 +16,15 @@ export const deviceStatus = {
     ACTIVE:"active",
     DEACTIVE:"deactive"
 }
+export const device_Type = {
+    PUMP:"pump",
+    SUMP:"sump",
+    VALVE:"valve",
+    TANK:"tank"
+}
+export const parentType = {
+    sump:null,
+    pump: device_Type.SUMP,
+    valve: device_Type.PUMP,
+    tank: device_Type.VALVE
+}

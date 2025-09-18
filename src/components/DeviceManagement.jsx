@@ -10,6 +10,7 @@ import QrRegisterModal from "./device/QrRegisterModal";
 import { getOrgAllDevice } from "../api/operations/deviceApis";
 import { setDevices } from "../slice/deviceSlice";
 import { setOrgId } from "../slice/orgSlice";
+import BlockModel from "./device/BlockModel";
 
 const DeviceManagement = () => {
   const navigate = useNavigate();
@@ -75,6 +76,16 @@ const DeviceManagement = () => {
             className="bg-green-600 text-white px-4 py-2 rounded-lg shadow hover:bg-green-700 flex items-center gap-2"
           >
             <QrCode size={18} /> QR Register
+          </button>
+
+          {/* Add Block */}
+          <button   className="bg-red-600 text-white px-4 py-2 rounded-lg shadow hover:bg-red-700 flex items-center gap-2"
+ 
+          onClick={()=>{
+            setModalMode("block")
+            setSelectedDevice(null)
+          }}>
+            + Create Block
           </button>
         </div>
 
@@ -185,6 +196,9 @@ const DeviceManagement = () => {
 
       {modalMode === "qr" && (
         <QrRegisterModal setModalMode={setModalMode} />
+      )}
+      {modalMode ==="block" && (
+        <BlockModel setModalMode={setModalMode}/>
       )}
     </>
   );

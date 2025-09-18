@@ -30,6 +30,11 @@ export const DeviceTokenRepository = createRepository(
   process.env.DEVICE_TOKEN_TABLE, // "DEVICE_TOKEN_TABLE"
   ddbDocClient
 );
+
+export const BlockRepository = createRepository(
+  process.env.BLOCK_TABLE, // "BLOCK_TABLE"
+  ddbDocClient
+);
 // export const ProductRepository = createRepository(
 //   process.env.PRODUCT_TABLE, // "Products"
 //   ddbDocClient

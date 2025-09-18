@@ -5,7 +5,8 @@ import { apiClient } from "../httpClient";
 const {
     DEVICE_CREATE,
     DEVICE_REGISTER,
-    GET_ORG_ALL_DEVICE
+    GET_ORG_ALL_DEVICE,
+    GET_DEVICE_PARENTS_API
 } = deviceEndpoints
 
     // DEVICE_CREATE,
@@ -81,6 +82,31 @@ export const getOrgAllDevice = async (org_id,token)=>{
         console.log("Error in getall users for org ",error);
         toast.error(error.response.data.message);
     }
+    toast.dismiss(toastId);
+    return result;
+}
+
+// GET_DEVICE_PARENTS_API
+
+export const getDeviceParents = async (data,token)=>{
+    const toastId = toast.loading("Loading...");
+    let result = null;
+    try {
+        const res = await apiClient("POST",GET_DEVICE_PARENTS_API,data,{
+            Authorization:`Bearer ${token}`,
+        });
+        console.log("RESp: ",res);
+        if(!res.data.success){
+            toast.error(res.data.message);
+            return;
+        }
+        result = res.data.devices;
+        toast.success(res.data.message);
+    } catch (error) {
+         console.log("Error in getall getDeviceParets for org ",error);
+        toast.error(error.response.data.message);
+    }
+
     toast.dismiss(toastId);
     return result;
 }

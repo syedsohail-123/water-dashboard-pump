@@ -77,6 +77,20 @@ else
 
 fi
 
+if ! $AWS dynamodb describe-table --table-name BlockTable >/dev/null 2>&1; then
+  echo "Creating BlockTable..."
+  $AWS dynamodb create-table \
+      --table-name BlockTable \
+      --attribute-definitions AttributeName=block_id,AttributeType=S \
+                              AttributeName=org_id,AttributeType=S \
+      --key-schema AttributeName=block_id,KeyType=HASH \
+                  AttributeName=org_id,KeyType=RANGE \
+      --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 
+else 
+  echo "BlockTable table already exists"
+
+fi
+
 echo "Finished shell command"
 
 # Keep the container running
