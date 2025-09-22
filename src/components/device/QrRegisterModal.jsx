@@ -44,7 +44,7 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
 
   // 🔹 Fetch parents when going to step 2
   const goToStep2 = async () => {
-    if (!selectedBlockId) return toast.error("Please select a block");
+    // if (!selectedBlockId) return toast.error("Please select a block");
     if (!deviceName) return toast.error("Device name required");
     if (modalMode === "qr" && !tokenId)
       return toast.error("Device token required");
@@ -70,6 +70,7 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
   const handleRegister = async () => {
     const data = {
       token_id: tokenId,
+      org_id,
       device_name: deviceName,
       block_id: selectedBlockId,
       parent_id: parentId || null,
@@ -79,11 +80,11 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
       const result = await deviceRegister(data, token);
       if (result) {
         dispatch(setDevices(result));
-        toast.success("Device registered successfully!");
+        // toast.success("Device registered successfully!");
         setModalMode(null);
       }
     } catch (err) {
-      toast.error("Device registration failed");
+      // toast.error("Device registration failed");
     }
   };
 
@@ -103,11 +104,12 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
       const result = await deviceUpdate(data, token);
       if (result) {
         dispatch(setDevices(result));
-        toast.success("Device updated successfully!");
+        // toast.success("Device updated successfully!");
         setModalMode(null);
       }
     } catch (err) {
-      toast.error("Device update failed");
+      // toast.error("Device update failed");
+      console.error("Err: ",err)
     }
   };
 
@@ -119,7 +121,7 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
       const result = await deviceDelete({ device_id: device.device_id }, token);
       if (result) {
         dispatch(setDevices(result));
-        toast.success("Device deleted successfully!");
+        // toast.success("Device deleted successfully!");
         setModalMode(null);
       }
     } catch (err) {

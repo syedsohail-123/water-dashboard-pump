@@ -1,0 +1,119 @@
+{
+  "C:\\Users\\chopd\\Desktop\\flostat-proj\\aws team dashboard\\server\\serverless.yml": {
+    "versionFramework": "4.19.1",
+    "servicePath": "C:\\Users\\chopd\\Desktop\\flostat-proj\\aws team dashboard\\server\\serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "org": "chopdeharshit",
+      "app": "aws-team-dashboad",
+      "service": "aws-team-dashboard-nodejs20",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs20.x",
+        "timeout": 20,
+        "region": "ap-south-1",
+        "iamRoleStatements": [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "dynamodb:Query",
+              "dynamodb:Scan",
+              "dynamodb:GetItem",
+              "dynamodb:PutItem",
+              "dynamodb:UpdateItem",
+              "dynamodb:DeleteItem"
+            ],
+            "Resource": [
+              "arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*"
+            ]
+          }
+        ]
+      },
+      "package": {
+        "patterns": [
+          "!node_modules/.cache/**",
+          "!.env",
+          "!.env.*",
+          "!docker-compose.yml",
+          "!README.md"
+        ]
+      },
+      "functions": {
+        "api": {
+          "handler": "index.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/{proxy+}",
+                "method": "any"
+              }
+            }
+          ]
+        }
+      },
+      "plugins": [
+        "serverless-offline"
+      ]
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs20.x",
+      "timeout": 20,
+      "region": "ap-south-1",
+      "iamRoleStatements": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "dynamodb:Query",
+            "dynamodb:Scan",
+            "dynamodb:GetItem",
+            "dynamodb:PutItem",
+            "dynamodb:UpdateItem",
+            "dynamodb:DeleteItem"
+          ],
+          "Resource": [
+            "arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*"
+          ]
+        }
+      ]
+    },
+    "error": {
+      "message": "fetch failed",
+      "stack": "TypeError: fetch failed\n    at node:internal/deps/undici/undici:13178:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async _AccessKeysClient.makeRequest (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:296:536514)\n    at async _AccessKeysClient._post (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:296:535773)\n    at async Authentication.getNewAccessKeyV1AndSave (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:710:21519)\n    at async Authentication.getAuthenticatedData (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:710:2970)\n    at async Authentication.authenticate (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:710:22266)\n    at async TraditionalRunner.resolveVariablesAndAuthenticate (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:714:2379)\n    at async TraditionalRunner.run (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:1333:27914)\n    at async route (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:1508:2878)"
+    },
+    "serviceRawFile": "# \"org\" ensures this Service is used with the correct Serverless Framework Access Key.\r\norg: chopdeharshit\r\n# \"app\" enables Serverless Framework Dashboard features and sharing them with other Services.\r\napp: aws-team-dashboad\r\n\r\nservice: aws-team-dashboard-nodejs20\r\n\r\nprovider:\r\n  name: aws\r\n  runtime: nodejs20.x\r\n  timeout: 20\r\n  region: ap-south-1\r\n  iamRoleStatements:\r\n  - Effect: Allow\r\n    Action:\r\n      - dynamodb:Query\r\n      - dynamodb:Scan\r\n      - dynamodb:GetItem\r\n      - dynamodb:PutItem\r\n      - dynamodb:UpdateItem\r\n      - dynamodb:DeleteItem\r\n    Resource:\r\n      - arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*\r\npackage:\r\n  patterns:\r\n    - '!node_modules/.cache/**'\r\n    - '!.env'\r\n    - '!.env.*'\r\n    - '!docker-compose.yml'\r\n    - '!README.md'\r\n    \r\nfunctions:\r\n  api:\r\n    handler: index.handler\r\n    events:\r\n      - httpApi:\r\n          path: /{proxy+} # wildcard routing for all paths\r\n          method: any\r\n  \r\nplugins:\r\n  - serverless-offline\r\n",
+    "command": [
+      "deploy"
+    ],
+    "options": {},
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:ap-south-1:502830865576:stack/aws-team-dashboard-nodejs20-dev/e661dbd0-924f-11f0-a41d-060354177047",
+    "serviceProviderAwsCfStackCreated": "2025-09-15T16:20:32.296Z",
+    "serviceProviderAwsCfStackUpdated": "2025-09-18T15:58:06.776Z",
+    "serviceProviderAwsCfStackStatus": "DELETE_IN_PROGRESS",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "ApiLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:ap-south-1:502830865576:function:aws-team-dashboard-nodejs20-dev-api:1",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-aws-team-dashboard-nodejs20-dev-ApiLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "HttpApiId",
+        "OutputValue": "p520ab3qdh",
+        "Description": "Id of the HTTP API",
+        "ExportName": "sls-aws-team-dashboard-nodejs20-dev-HttpApiId"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
+        "ExportName": "sls-aws-team-dashboard-nodejs20-dev-ServerlessDeploymentBucketName"
+      },
+      {
+        "OutputKey": "HttpApiUrl",
+        "OutputValue": "https://p520ab3qdh.execute-api.ap-south-1.amazonaws.com",
+        "Description": "URL of the HTTP API",
+        "ExportName": "sls-aws-team-dashboard-nodejs20-dev-HttpApiUrl"
+      }
+    ]
+  }
+}

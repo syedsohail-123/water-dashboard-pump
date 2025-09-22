@@ -12,7 +12,7 @@ root.render(
   <Provider store={store}>
     <BrowserRouter>
       <App />
-      <Toaster />
+      <Toaster  position="bottom-right" reverseOrder={false} />
     </BrowserRouter>
   </Provider>
 );

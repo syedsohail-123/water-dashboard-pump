@@ -295,7 +295,7 @@ export const getDeviceParents = async (req, res) => {
 
     // 1. If token_id is provided → resolve device via token
     if (token_id) {
-      const deviceToken = await DeviceTokenRepository.getById(token_id);
+      const deviceToken = await DeviceTokenRepository.getById({token_id});
       if (!deviceToken) {
         return res.status(400).json({
           success: false,
@@ -452,8 +452,8 @@ export const deviceDelete = async (req, res) => {
     // console.log("ORG ID : ",org_id)
     // Delete device
     await DeviceRepository.remove({device_id,org_id});
-
-
+    const deviceToken  = await DeviceTokenRepository.deleteByTokenOrDeviceId(device_id)
+    console.log("DDEL: ",deviceToken)
     // Return updated list
     const devices = await DeviceRepository.getByField("org_id", org_id);
 

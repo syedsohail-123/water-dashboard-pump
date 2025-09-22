@@ -55,6 +55,38 @@ export const createRepository = (tableName, client) => {
     );
     return true;
   };
+  const deleteByTokenOrDeviceId = async (id) => {
+  // Scan to find matching items
+  const result = await client.send(
+    new ScanCommand({
+      TableName: tableName,
+      FilterExpression: "#tid = :val OR #did = :val",
+      ExpressionAttributeNames: {
+        "#tid": "token_id",
+        "#did": "device_id",
+      },
+      ExpressionAttributeValues: {
+        ":val": id,
+      },
+    })
+  );
+
+  if (!result.Items || result.Items.length === 0) {
+    return false; // nothing found
+  }
+  console.log("Cr: ",result.Items)
+  // Delete each matching item using token_id (PK)
+  for (const item of result.Items) {
+    await client.send(
+      new DeleteCommand({
+        TableName: tableName,
+        Key: { token_id: item.token_id },
+      })
+    );
+  }
+
+  return true;
+};
 
   const getAll = async () => {
     const result = await client.send(new ScanCommand({ TableName: tableName }));
@@ -154,5 +186,5 @@ const getByFields = async (fieldValues) => {
   }
 };
 
-  return { getById, create, update,getByField,getByFields, remove, getAll };
+  return { getById,deleteByTokenOrDeviceId, create, update,getByField,getByFields, remove, getAll };
 };
