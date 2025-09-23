@@ -1,5 +1,6 @@
 # "org" ensures this Service is used with the correct Serverless Framework Access Key.
-org: chopdeharshit
+# org: chopdeharshit
+org: harshitchopde
 # "app" enables Serverless Framework Dashboard features and sharing them with other Services.
 app: aws-team-dashboad
 
@@ -10,17 +11,17 @@ provider:
   runtime: nodejs20.x
   timeout: 20
   region: ap-south-1
-  iamRoleStatements:
-  - Effect: Allow
-    Action:
-      - dynamodb:Query
-      - dynamodb:Scan
-      - dynamodb:GetItem
-      - dynamodb:PutItem
-      - dynamodb:UpdateItem
-      - dynamodb:DeleteItem
-    Resource:
-      - arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*
+  # iamRoleStatements:
+  # - Effect: "Allow"
+  #   Action:
+  #     - "dynamodb:Query"
+  #     - "dynamodb:Scan"
+  #     - "dynamodb:GetItem"
+  #     - "dynamodb:PutItem"
+  #     - "dynamodb:UpdateItem"
+  #     - "dynamodb:DeleteItem"
+  #   Resource:
+  #     - "arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*"
 package:
   patterns:
     - '!node_modules/.cache/**'

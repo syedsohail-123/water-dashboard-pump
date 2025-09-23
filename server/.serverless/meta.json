@@ -4,7 +4,7 @@
     "servicePath": "C:\\Users\\chopd\\Desktop\\flostat-proj\\aws team dashboard\\server\\serverless.yml",
     "serviceConfigFileName": "serverless.yml",
     "service": {
-      "org": "chopdeharshit",
+      "org": "harshitchopde",
       "app": "aws-team-dashboad",
       "service": "aws-team-dashboard-nodejs20",
       "provider": {
@@ -12,22 +12,278 @@
         "runtime": "nodejs20.x",
         "timeout": 20,
         "region": "ap-south-1",
-        "iamRoleStatements": [
-          {
-            "Effect": "Allow",
-            "Action": [
-              "dynamodb:Query",
-              "dynamodb:Scan",
-              "dynamodb:GetItem",
-              "dynamodb:PutItem",
-              "dynamodb:UpdateItem",
-              "dynamodb:DeleteItem"
-            ],
-            "Resource": [
-              "arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*"
-            ]
+        "stage": "dev",
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "ApiLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/aws-team-dashboard-nodejs20-dev-api"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "aws-team-dashboard-nodejs20",
+                          "dev",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/aws-team-dashboard-nodejs20-dev*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/aws-team-dashboard-nodejs20-dev*:*:*"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "aws-team-dashboard-nodejs20",
+                      "dev",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                }
+              }
+            },
+            "ApiLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
+                  "S3Key": "serverless/aws-team-dashboard-nodejs20/dev/1758560253972-2025-09-22T16:57:33.972Z/aws-team-dashboard-nodejs20.zip"
+                },
+                "Handler": "index.handler",
+                "Runtime": "nodejs20.x",
+                "FunctionName": "aws-team-dashboard-nodejs20-dev-api",
+                "MemorySize": 1024,
+                "Timeout": 20,
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "ApiLogGroup"
+              ]
+            },
+            "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "ApiLambdaFunction"
+                },
+                "CodeSha256": "vvCyJaOjcms/5ycXSA4VlB+5RSWHoC8PSMYcc7064dM="
+              }
+            },
+            "HttpApi": {
+              "Type": "AWS::ApiGatewayV2::Api",
+              "Properties": {
+                "Name": "dev-aws-team-dashboard-nodejs20",
+                "ProtocolType": "HTTP"
+              }
+            },
+            "HttpApiStage": {
+              "Type": "AWS::ApiGatewayV2::Stage",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "StageName": "$default",
+                "AutoDeploy": true,
+                "DefaultRouteSettings": {
+                  "DetailedMetricsEnabled": false
+                }
+              }
+            },
+            "ApiLambdaPermissionHttpApi": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "ApiLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "HttpApi"
+                      },
+                      "/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HttpApiIntegrationApi": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::GetAtt": [
+                    "ApiLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "PayloadFormatVersion": "2.0",
+                "TimeoutInMillis": 30000
+              }
+            },
+            "HttpApiRouteAnyProxyVar": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "RouteKey": "ANY /{proxy+}",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "HttpApiIntegrationApi"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "DependsOn": "HttpApiIntegrationApi"
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
+              "Export": {
+                "Name": "sls-aws-team-dashboard-nodejs20-dev-ServerlessDeploymentBucketName"
+              }
+            },
+            "ApiLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE"
+              },
+              "Export": {
+                "Name": "sls-aws-team-dashboard-nodejs20-dev-ApiLambdaFunctionQualifiedArn"
+              }
+            },
+            "HttpApiId": {
+              "Description": "Id of the HTTP API",
+              "Value": {
+                "Ref": "HttpApi"
+              },
+              "Export": {
+                "Name": "sls-aws-team-dashboard-nodejs20-dev-HttpApiId"
+              }
+            },
+            "HttpApiUrl": {
+              "Description": "URL of the HTTP API",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    }
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-aws-team-dashboard-nodejs20-dev-HttpApiUrl"
+              }
+            }
           }
-        ]
+        },
+        "vpc": {}
       },
       "package": {
         "patterns": [
@@ -36,7 +292,11 @@
           "!.env.*",
           "!docker-compose.yml",
           "!README.md"
-        ]
+        ],
+        "artifactsS3KeyDirname": "serverless/aws-team-dashboard-nodejs20/dev/code-artifacts",
+        "deploymentBucket": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
+        "artifact": "C:\\Users\\chopd\\Desktop\\flostat-proj\\aws team dashboard\\server\\.serverless\\aws-team-dashboard-nodejs20.zip",
+        "artifactDirectoryName": "serverless/aws-team-dashboard-nodejs20/dev/1758560253972-2025-09-22T16:57:33.972Z"
       },
       "functions": {
         "api": {
@@ -46,9 +306,18 @@
               "httpApi": {
                 "path": "/{proxy+}",
                 "method": "any"
-              }
+              },
+              "resolvedMethod": "ANY",
+              "resolvedPath": "/{proxy+}"
             }
-          ]
+          ],
+          "name": "aws-team-dashboard-nodejs20-dev-api",
+          "package": {},
+          "memory": 1024,
+          "timeout": 20,
+          "runtime": "nodejs20.x",
+          "vpc": {},
+          "versionLogicalId": "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE"
         }
       },
       "plugins": [
@@ -60,46 +329,316 @@
       "runtime": "nodejs20.x",
       "timeout": 20,
       "region": "ap-south-1",
-      "iamRoleStatements": [
-        {
-          "Effect": "Allow",
-          "Action": [
-            "dynamodb:Query",
-            "dynamodb:Scan",
-            "dynamodb:GetItem",
-            "dynamodb:PutItem",
-            "dynamodb:UpdateItem",
-            "dynamodb:DeleteItem"
-          ],
-          "Resource": [
-            "arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*"
-          ]
+      "stage": "dev",
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "ApiLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/aws-team-dashboard-nodejs20-dev-api"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "aws-team-dashboard-nodejs20",
+                        "dev",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/aws-team-dashboard-nodejs20-dev*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/aws-team-dashboard-nodejs20-dev*:*:*"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "aws-team-dashboard-nodejs20",
+                    "dev",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "ApiLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
+                "S3Key": "serverless/aws-team-dashboard-nodejs20/dev/1758560253972-2025-09-22T16:57:33.972Z/aws-team-dashboard-nodejs20.zip"
+              },
+              "Handler": "index.handler",
+              "Runtime": "nodejs20.x",
+              "FunctionName": "aws-team-dashboard-nodejs20-dev-api",
+              "MemorySize": 1024,
+              "Timeout": 20,
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "ApiLogGroup"
+            ]
+          },
+          "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "ApiLambdaFunction"
+              },
+              "CodeSha256": "vvCyJaOjcms/5ycXSA4VlB+5RSWHoC8PSMYcc7064dM="
+            }
+          },
+          "HttpApi": {
+            "Type": "AWS::ApiGatewayV2::Api",
+            "Properties": {
+              "Name": "dev-aws-team-dashboard-nodejs20",
+              "ProtocolType": "HTTP"
+            }
+          },
+          "HttpApiStage": {
+            "Type": "AWS::ApiGatewayV2::Stage",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "StageName": "$default",
+              "AutoDeploy": true,
+              "DefaultRouteSettings": {
+                "DetailedMetricsEnabled": false
+              }
+            }
+          },
+          "ApiLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "ApiLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationApi": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::GetAtt": [
+                  "ApiLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRouteAnyProxyVar": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "ANY /{proxy+}",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationApi"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationApi"
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
+            "Export": {
+              "Name": "sls-aws-team-dashboard-nodejs20-dev-ServerlessDeploymentBucketName"
+            }
+          },
+          "ApiLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE"
+            },
+            "Export": {
+              "Name": "sls-aws-team-dashboard-nodejs20-dev-ApiLambdaFunctionQualifiedArn"
+            }
+          },
+          "HttpApiId": {
+            "Description": "Id of the HTTP API",
+            "Value": {
+              "Ref": "HttpApi"
+            },
+            "Export": {
+              "Name": "sls-aws-team-dashboard-nodejs20-dev-HttpApiId"
+            }
+          },
+          "HttpApiUrl": {
+            "Description": "URL of the HTTP API",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  }
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-aws-team-dashboard-nodejs20-dev-HttpApiUrl"
+            }
+          }
         }
-      ]
+      },
+      "vpc": {}
     },
-    "error": {
-      "message": "fetch failed",
-      "stack": "TypeError: fetch failed\n    at node:internal/deps/undici/undici:13178:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async _AccessKeysClient.makeRequest (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:296:536514)\n    at async _AccessKeysClient._post (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:296:535773)\n    at async Authentication.getNewAccessKeyV1AndSave (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:710:21519)\n    at async Authentication.getAuthenticatedData (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:710:2970)\n    at async Authentication.authenticate (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:710:22266)\n    at async TraditionalRunner.resolveVariablesAndAuthenticate (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:714:2379)\n    at async TraditionalRunner.run (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:1333:27914)\n    at async route (file:///C:/Users/chopd/.serverless/releases/4.19.1/package/dist/sf-core.js:1508:2878)"
+    "dashboard": {
+      "isEnabledForService": true,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": {
+        "providers": false,
+        "monitoring": false
+      },
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": "C3Z174lBfPytjwWR7y",
+      "serviceProvider": null,
+      "instanceParameters": null
     },
-    "serviceRawFile": "# \"org\" ensures this Service is used with the correct Serverless Framework Access Key.\r\norg: chopdeharshit\r\n# \"app\" enables Serverless Framework Dashboard features and sharing them with other Services.\r\napp: aws-team-dashboad\r\n\r\nservice: aws-team-dashboard-nodejs20\r\n\r\nprovider:\r\n  name: aws\r\n  runtime: nodejs20.x\r\n  timeout: 20\r\n  region: ap-south-1\r\n  iamRoleStatements:\r\n  - Effect: Allow\r\n    Action:\r\n      - dynamodb:Query\r\n      - dynamodb:Scan\r\n      - dynamodb:GetItem\r\n      - dynamodb:PutItem\r\n      - dynamodb:UpdateItem\r\n      - dynamodb:DeleteItem\r\n    Resource:\r\n      - arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*\r\npackage:\r\n  patterns:\r\n    - '!node_modules/.cache/**'\r\n    - '!.env'\r\n    - '!.env.*'\r\n    - '!docker-compose.yml'\r\n    - '!README.md'\r\n    \r\nfunctions:\r\n  api:\r\n    handler: index.handler\r\n    events:\r\n      - httpApi:\r\n          path: /{proxy+} # wildcard routing for all paths\r\n          method: any\r\n  \r\nplugins:\r\n  - serverless-offline\r\n",
+    "serviceRawFile": "# \"org\" ensures this Service is used with the correct Serverless Framework Access Key.\r\n# org: chopdeharshit\r\norg: harshitchopde\r\n# \"app\" enables Serverless Framework Dashboard features and sharing them with other Services.\r\napp: aws-team-dashboad\r\n\r\nservice: aws-team-dashboard-nodejs20\r\n\r\nprovider:\r\n  name: aws\r\n  runtime: nodejs20.x\r\n  timeout: 20\r\n  region: ap-south-1\r\n  # iamRoleStatements:\r\n  # - Effect: \"Allow\"\r\n  #   Action:\r\n  #     - \"dynamodb:Query\"\r\n  #     - \"dynamodb:Scan\"\r\n  #     - \"dynamodb:GetItem\"\r\n  #     - \"dynamodb:PutItem\"\r\n  #     - \"dynamodb:UpdateItem\"\r\n  #     - \"dynamodb:DeleteItem\"\r\n  #   Resource:\r\n  #     - \"arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*\"\r\npackage:\r\n  patterns:\r\n    - '!node_modules/.cache/**'\r\n    - '!.env'\r\n    - '!.env.*'\r\n    - '!docker-compose.yml'\r\n    - '!README.md'\r\n    \r\nfunctions:\r\n  api:\r\n    handler: index.handler\r\n    events:\r\n      - httpApi:\r\n          path: /{proxy+} # wildcard routing for all paths\r\n          method: any\r\n  \r\nplugins:\r\n  - serverless-offline\r\n",
     "command": [
       "deploy"
     ],
     "options": {},
-    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:ap-south-1:502830865576:stack/aws-team-dashboard-nodejs20-dev/e661dbd0-924f-11f0-a41d-060354177047",
-    "serviceProviderAwsCfStackCreated": "2025-09-15T16:20:32.296Z",
-    "serviceProviderAwsCfStackUpdated": "2025-09-18T15:58:06.776Z",
-    "serviceProviderAwsCfStackStatus": "DELETE_IN_PROGRESS",
+    "orgId": "a9dce40d-d992-4bfb-b075-45e0eff25506",
+    "orgName": "harshitchopde",
+    "userId": "WHrxh9Yxj6mS1rbHSq",
+    "userName": "harshitchopde",
+    "serviceProviderAwsAccountId": "502830865576",
+    "serviceProviderAwsCfStackName": "aws-team-dashboard-nodejs20-dev",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:ap-south-1:502830865576:stack/aws-team-dashboard-nodejs20-dev/b2d54e70-97d4-11f0-adb7-065b39cbc8e1",
+    "serviceProviderAwsCfStackCreated": "2025-09-22T16:53:43.878Z",
+    "serviceProviderAwsCfStackUpdated": null,
+    "serviceProviderAwsCfStackStatus": "CREATE_COMPLETE",
     "serviceProviderAwsCfStackOutputs": [
       {
         "OutputKey": "ApiLambdaFunctionQualifiedArn",
-        "OutputValue": "arn:aws:lambda:ap-south-1:502830865576:function:aws-team-dashboard-nodejs20-dev-api:1",
+        "OutputValue": "arn:aws:lambda:ap-south-1:502830865576:function:aws-team-dashboard-nodejs20-dev-api:2",
         "Description": "Current Lambda function version",
         "ExportName": "sls-aws-team-dashboard-nodejs20-dev-ApiLambdaFunctionQualifiedArn"
       },
       {
         "OutputKey": "HttpApiId",
-        "OutputValue": "p520ab3qdh",
+        "OutputValue": "2incnr1g4l",
         "Description": "Id of the HTTP API",
         "ExportName": "sls-aws-team-dashboard-nodejs20-dev-HttpApiId"
       },
@@ -110,10 +649,279 @@
       },
       {
         "OutputKey": "HttpApiUrl",
-        "OutputValue": "https://p520ab3qdh.execute-api.ap-south-1.amazonaws.com",
+        "OutputValue": "https://2incnr1g4l.execute-api.ap-south-1.amazonaws.com",
         "Description": "URL of the HTTP API",
         "ExportName": "sls-aws-team-dashboard-nodejs20-dev-HttpApiUrl"
       }
-    ]
+    ],
+    "compiledCloudFormationTemplate": {
+      "AWSTemplateFormatVersion": "2010-09-09",
+      "Description": "The AWS CloudFormation template for this Serverless application",
+      "Resources": {
+        "ApiLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/aws-team-dashboard-nodejs20-dev-api"
+          }
+        },
+        "IamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "aws-team-dashboard-nodejs20",
+                      "dev",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:TagResource"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/aws-team-dashboard-nodejs20-dev*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/aws-team-dashboard-nodejs20-dev*:*:*"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "aws-team-dashboard-nodejs20",
+                  "dev",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            }
+          }
+        },
+        "ApiLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
+              "S3Key": "serverless/aws-team-dashboard-nodejs20/dev/1758560253972-2025-09-22T16:57:33.972Z/aws-team-dashboard-nodejs20.zip"
+            },
+            "Handler": "index.handler",
+            "Runtime": "nodejs20.x",
+            "FunctionName": "aws-team-dashboard-nodejs20-dev-api",
+            "MemorySize": 1024,
+            "Timeout": 20,
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "ApiLogGroup"
+          ]
+        },
+        "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "ApiLambdaFunction"
+            },
+            "CodeSha256": "vvCyJaOjcms/5ycXSA4VlB+5RSWHoC8PSMYcc7064dM="
+          }
+        },
+        "HttpApi": {
+          "Type": "AWS::ApiGatewayV2::Api",
+          "Properties": {
+            "Name": "dev-aws-team-dashboard-nodejs20",
+            "ProtocolType": "HTTP"
+          }
+        },
+        "HttpApiStage": {
+          "Type": "AWS::ApiGatewayV2::Stage",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "StageName": "$default",
+            "AutoDeploy": true,
+            "DefaultRouteSettings": {
+              "DetailedMetricsEnabled": false
+            }
+          }
+        },
+        "ApiLambdaPermissionHttpApi": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "ApiLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  "/*"
+                ]
+              ]
+            }
+          }
+        },
+        "HttpApiIntegrationApi": {
+          "Type": "AWS::ApiGatewayV2::Integration",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "IntegrationType": "AWS_PROXY",
+            "IntegrationUri": {
+              "Fn::GetAtt": [
+                "ApiLambdaFunction",
+                "Arn"
+              ]
+            },
+            "PayloadFormatVersion": "2.0",
+            "TimeoutInMillis": 30000
+          }
+        },
+        "HttpApiRouteAnyProxyVar": {
+          "Type": "AWS::ApiGatewayV2::Route",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "RouteKey": "ANY /{proxy+}",
+            "Target": {
+              "Fn::Join": [
+                "/",
+                [
+                  "integrations",
+                  {
+                    "Ref": "HttpApiIntegrationApi"
+                  }
+                ]
+              ]
+            }
+          },
+          "DependsOn": "HttpApiIntegrationApi"
+        }
+      },
+      "Outputs": {
+        "ServerlessDeploymentBucketName": {
+          "Value": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
+          "Export": {
+            "Name": "sls-aws-team-dashboard-nodejs20-dev-ServerlessDeploymentBucketName"
+          }
+        },
+        "ApiLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE"
+          },
+          "Export": {
+            "Name": "sls-aws-team-dashboard-nodejs20-dev-ApiLambdaFunctionQualifiedArn"
+          }
+        },
+        "HttpApiId": {
+          "Description": "Id of the HTTP API",
+          "Value": {
+            "Ref": "HttpApi"
+          },
+          "Export": {
+            "Name": "sls-aws-team-dashboard-nodejs20-dev-HttpApiId"
+          }
+        },
+        "HttpApiUrl": {
+          "Description": "URL of the HTTP API",
+          "Value": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Ref": "HttpApi"
+                },
+                ".execute-api.",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ".",
+                {
+                  "Ref": "AWS::URLSuffix"
+                }
+              ]
+            ]
+          },
+          "Export": {
+            "Name": "sls-aws-team-dashboard-nodejs20-dev-HttpApiUrl"
+          }
+        }
+      }
+    }
   }
 }

@@ -9,20 +9,6 @@
       "runtime": "nodejs20.x",
       "timeout": 20,
       "region": "ap-south-1",
-      "iamRoleStatements": [
-        {
-          "Effect": "Allow",
-          "Action": [
-            "dynamodb:Query",
-            "dynamodb:Scan",
-            "dynamodb:GetItem",
-            "dynamodb:PutItem",
-            "dynamodb:UpdateItem",
-            "dynamodb:DeleteItem"
-          ],
-          "Resource": "arn:aws:dynamodb:ap-south-1:#{AWS::AccountId}:table/*"
-        }
-      ],
       "stage": "dev",
       "versionFunctions": true,
       "compiledCloudFormationTemplate": {
@@ -92,9 +78,6 @@
                             "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/aws-team-dashboard-nodejs20-dev*:*:*"
                           }
                         ]
-                      },
-                      {
-                        "$ref": "$[\"service\"][\"provider\"][\"iamRoleStatements\"][0]"
                       }
                     ]
                   }
@@ -121,7 +104,7 @@
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
-                "S3Key": "serverless/aws-team-dashboard-nodejs20/dev/1758211216825-2025-09-18T16:00:16.825Z/aws-team-dashboard-nodejs20.zip"
+                "S3Key": "serverless/aws-team-dashboard-nodejs20/dev/1758560253972-2025-09-22T16:57:33.972Z/aws-team-dashboard-nodejs20.zip"
               },
               "Handler": "index.handler",
               "Runtime": "nodejs20.x",
@@ -139,14 +122,14 @@
               "ApiLogGroup"
             ]
           },
-          "ApiLambdaVersionQq0fH6gWP2Z2vGbdjWbN9GtJF2Wznsc3PTzuxoD8x5g": {
+          "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "ApiLambdaFunction"
               },
-              "CodeSha256": "b2++uUf63u13t88qJdBxlXzHoDeR5M0vY4PPPDagDaA="
+              "CodeSha256": "vvCyJaOjcms/5ycXSA4VlB+5RSWHoC8PSMYcc7064dM="
             }
           },
           "HttpApi": {
@@ -252,7 +235,7 @@
           "ApiLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "ApiLambdaVersionQq0fH6gWP2Z2vGbdjWbN9GtJF2Wznsc3PTzuxoD8x5g"
+              "Ref": "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE"
             },
             "Export": {
               "Name": "sls-aws-team-dashboard-nodejs20-dev-ApiLambdaFunctionQualifiedArn"
@@ -319,13 +302,13 @@
         "timeout": 20,
         "runtime": "nodejs20.x",
         "vpc": {},
-        "versionLogicalId": "ApiLambdaVersionQq0fH6gWP2Z2vGbdjWbN9GtJF2Wznsc3PTzuxoD8x5g"
+        "versionLogicalId": "ApiLambdaVersionxnQDf0KkEwj1Vv65vsvRAN6h6KWYdpDAQ8U5qMhtE"
       }
     },
     "configValidationMode": "warn",
     "serviceFilename": "serverless",
     "initialServerlessConfig": {
-      "org": "chopdeharshit",
+      "org": "harshitchopde",
       "app": "aws-team-dashboad",
       "service": "aws-team-dashboard-nodejs20",
       "provider": {
@@ -342,7 +325,7 @@
         "artifactsS3KeyDirname": "serverless/aws-team-dashboard-nodejs20/dev/code-artifacts",
         "deploymentBucket": "serverless-framework-deployments-ap-south-1-f1f3c7cc-30ed",
         "artifact": "C:\\Users\\chopd\\Desktop\\flostat-proj\\aws team dashboard\\server\\.serverless\\aws-team-dashboard-nodejs20.zip",
-        "artifactDirectoryName": "serverless/aws-team-dashboard-nodejs20/dev/1758211216825-2025-09-18T16:00:16.825Z"
+        "artifactDirectoryName": "serverless/aws-team-dashboard-nodejs20/dev/1758560253972-2025-09-22T16:57:33.972Z"
       },
       "functions": {
         "$ref": "$[\"service\"][\"functions\"]"
@@ -353,13 +336,13 @@
     },
     "app": "aws-team-dashboad",
     "appId": null,
-    "org": "chopdeharshit",
+    "org": "harshitchopde",
     "orgId": null,
     "layers": {},
     "artifact": "C:\\Users\\chopd\\Desktop\\flostat-proj\\aws team dashboard\\server\\.serverless\\aws-team-dashboard-nodejs20.zip"
   },
   "package": {
-    "artifactDirectoryName": "serverless/aws-team-dashboard-nodejs20/dev/1758211216825-2025-09-18T16:00:16.825Z",
+    "artifactDirectoryName": "serverless/aws-team-dashboard-nodejs20/dev/1758560253972-2025-09-22T16:57:33.972Z",
     "artifact": "aws-team-dashboard-nodejs20.zip"
   }
 }
