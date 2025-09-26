@@ -151,17 +151,20 @@ export const deviceRegister = async (req, res) => {
     const device = await DeviceRepository.getById( { org_id, device_id })
 
     console.log("Device: ",device)
-    if(device.device_type !== device_Type.SUMP && !block_id){
-        return res.status(404).json({
-          success:false,
-          message:"block id required!"
-        })
-    }
+    
     let blockId = block_id || null;
     let parentId = parent_id || null;
+    
+    // For SUMP devices, set block_id and parent_id to null
     if(device.device_type === device_Type.SUMP){
-      blockId = null
-       parentId=null
+      blockId = null;
+      parentId = null;
+    } else if (!block_id) {
+      // For all other devices, block_id is required
+      return res.status(404).json({
+        success: false,
+        message: "block id required!"
+      });
     }
 
     // update device
@@ -200,84 +203,6 @@ export const deviceRegister = async (req, res) => {
     });
   }
 };
-
-// export const getDeviceParents = async (req, res) => {
-//   try {
-//     console.log("Device getPendingDevice");
-//     const { org_id, block_id, token_id,device_id } = req.body;
-
-//     if (!org_id || (!token_id && !device_id)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "some params is missing!",
-//       });
-//     }
-//     const deviceToken = await DeviceTokenRepository.getById({token_id});
-
-//     if(!deviceToken){
-//       return res.status(400).json({
-//         success: false,
-//         message: "Token is required!",
-//       });
-//     }
-//     const deviceId = deviceToken.device_id;
-//     const device = await DeviceRepository.getById({org_id,device_id:deviceId});
-//     if(!device){
-//        return res.status(400).json({
-//         success: false,
-//         message: "Device Not found!",
-//       });
-//     }
-//     if (device?.device_type !== device_Type.SUMP && !block_id) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "block no is required!",
-//       });
-//     }
-
-//     if(device?.device_type  === device_Type.SUMP){
-//       return res.status(200).json({
-//         success:true,
-//         message:"Sump has no parent",
-//         devices:[]
-//       })
-//     }
-
-//     const parent_type = parentType[device?.device_type];
-//     console.log("Parent type: ",parent_type);
-//     const orgDevices = await DeviceRepository.getByField("org_id",org_id);
-//     console.log("Org device: ",orgDevices)
-//   const filteredDevices = orgDevices.filter(d => {
-//     // pending status not allowed
-//     if(d.status !== deviceStatus.ACTIVE){
-//       return false;
-//     }
-//     if( d.device_type && d.device_type === parent_type  ){
-//       if(d.device_type === device_Type.SUMP){
-//         return true;
-//       }
-//       // for parent Pump Valve
-//       if(d.block_id && d.block_id === block_id){
-//         return true;
-//       }
-//     }
-//     return false;
-
-//   });
-//     console.log("Filter device: ",filteredDevices)
-//     return res.status(200).json({
-//       success: true,
-//       message: "Successfull pending devices get",
-//       devices: filteredDevices,
-//     });
-//   } catch (error) {
-//     console.error("Error in device-getPendingDevice-b: ", error);
-//     return res.status(400).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
 
 export const getDeviceParents = async (req, res) => {
   try {
@@ -330,7 +255,7 @@ export const getDeviceParents = async (req, res) => {
       });
     }
 
-    // 5. For Pump/Valve etc → block_id is required
+    // 5. For Pump/Valve/Tank etc → block_id is required
     if (!block_id) {
       return res.status(400).json({
         success: false,
@@ -353,7 +278,7 @@ export const getDeviceParents = async (req, res) => {
         // Sump can parent across blocks
         if (d.device_type === device_Type.SUMP) return true;
 
-        // Pump/Valve parent must match block
+        // Pump/Valve/Tank parent must match block
         if (d.block_id && d.block_id === block_id) return true;
       }
 
@@ -380,7 +305,7 @@ export const getDeviceParents = async (req, res) => {
 export const deviceUpdate = async (req, res) => {
   try {
     console.log("Device update");
-    const { device_id, org_id,device_name, block_id, parent_id } = req.body;
+    const { device_id, org_id, device_name, block_id, parent_id } = req.body;
     const { email } = req.user;
 
     if (!device_id || !org_id) {
@@ -390,16 +315,31 @@ export const deviceUpdate = async (req, res) => {
       });
     }
     console.log("devi id: ",org_id,device_id)
-    // Update device record
     
-    const updatedDevice = await DeviceRepository.update({device_id,org_id}, {
+    // Prepare update data
+    const updateData = {
       device_name,
-      block_id,
-      parent_id: parent_id || null,
       updated_by: email,
       updated_at: new Date().toISOString(),
-    });
-    console.log("UPDA: ",updatedDevice)
+    };
+    
+    // For SUMP devices, set block_id and parent_id to null
+    const device = await DeviceRepository.getById({ device_id, org_id });
+    if (device && device.device_type === device_Type.SUMP) {
+      updateData.block_id = null;
+      updateData.parent_id = null;
+    } else {
+      // For all other devices, use provided values
+      updateData.block_id = block_id || null;
+      updateData.parent_id = parent_id || null;
+    }
+
+    // Update device record
+    const updatedDevice = await DeviceRepository.update(
+      { device_id, org_id }, 
+      updateData
+    );
+    console.log("UPDA: ", updatedDevice)
     if (!updatedDevice) {
       return res.status(404).json({
         success: false,

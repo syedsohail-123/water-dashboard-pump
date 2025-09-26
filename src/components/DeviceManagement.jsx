@@ -67,27 +67,29 @@ const DeviceManagement = () => {
             + Create Device
           </button>
 
-          {/* QR Register */}
-          <button
-            onClick={() => {
-              setModalMode("qr");
-              setSelectedDevice(null);
-            }}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg shadow hover:bg-green-700 flex items-center gap-2"
-          >
-            <QrCode size={18} /> QR Register
-          </button>
+          <div className="flex gap-3">
+            {/* QR Register */}
+            <button
+              onClick={() => {
+                setModalMode("qr");
+                setSelectedDevice(null);
+              }}
+              className="bg-green-600 text-white px-4 py-2 rounded-lg shadow hover:bg-green-700 flex items-center gap-2"
+            >
+              <QrCode size={18} /> QR Register
+            </button>
 
-          {/* Add Block */}
-          <button
-            className="bg-red-600 text-white px-4 py-2 rounded-lg shadow hover:bg-red-700 flex items-center gap-2"
-            onClick={() => {
-              setModalMode("block");
-              setSelectedDevice(null);
-            }}
-          >
-            + Create Block
-          </button>
+            {/* Add Block */}
+            <button
+              className="bg-red-600 text-white px-4 py-2 rounded-lg shadow hover:bg-red-700 flex items-center gap-2"
+              onClick={() => {
+                setModalMode("block");
+                setSelectedDevice(null);
+              }}
+            >
+              + Create Block
+            </button>
+          </div>
         </div>
 
         {/* Table */}
@@ -213,6 +215,7 @@ const DeviceManagement = () => {
           setModalMode={setModalMode}
           modalMode={modalMode}
           device={selectedDevice}
+          deviceType={selectedDevice?.device_type}
         />
       )}
       {modalMode === "block" && <BlockModel setModalMode={setModalMode} />}

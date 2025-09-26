@@ -44,7 +44,6 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
 
   // 🔹 Fetch parents when going to step 2
   const goToStep2 = async () => {
-    // if (!selectedBlockId) return toast.error("Please select a block");
     if (!deviceName) return toast.error("Device name required");
     if (modalMode === "qr" && !tokenId)
       return toast.error("Device token required");
@@ -54,7 +53,8 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
         org_id,
         token_id: tokenId || device?.token_id,
         device_id: device?.device_id,
-        block_id: selectedBlockId,
+        // Only send block_id if it's provided
+        ...(selectedBlockId && { block_id: selectedBlockId }),
       };
       const result = await getDeviceParents(data, token);
       if (result) {
@@ -72,7 +72,8 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
       token_id: tokenId,
       org_id,
       device_name: deviceName,
-      block_id: selectedBlockId,
+      // Only send block_id if it's provided
+      ...(selectedBlockId && { block_id: selectedBlockId }),
       parent_id: parentId || null,
     };
 
@@ -96,7 +97,8 @@ const QrRegisterModal = ({ setModalMode, modalMode, device }) => {
       device_id: device.device_id,
       device_name: deviceName,
       org_id,
-      block_id: selectedBlockId,
+      // Only send block_id if it's provided
+      ...(selectedBlockId && { block_id: selectedBlockId }),
       parent_id: parentId || null,
     };
 
